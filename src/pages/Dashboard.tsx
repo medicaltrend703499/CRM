@@ -70,7 +70,7 @@ export default function Dashboard() {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={s.lostByReason} layout="vertical" margin={{ left: 20 }}>
                   <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-                  <XAxis type="number" allowDecimals={false} fontSize={12} />
+                  <XAxis type="number" allowDecimals={false} domain={[0, (max: number) => Math.max(max, 2)]} fontSize={12} />
                   <YAxis type="category" dataKey="reason" width={130} fontSize={12} />
                   <Tooltip />
                   <Bar dataKey="count" name="จำนวนดีล" fill={AMBER} radius={[0, 4, 4, 0]} />
@@ -83,14 +83,14 @@ export default function Dashboard() {
           <h2 className="mb-2 font-medium">คู่แข่ง</h2>
           <div className="h-60">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={s.competitorStats}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="name" fontSize={11} interval={0} tickFormatter={(v: string) => v.split(' ')[0]} />
-                <YAxis allowDecimals={false} fontSize={12} width={28} />
+              <BarChart data={s.competitorStats} layout="vertical" margin={{ left: 8 }}>
+                <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+                <XAxis type="number" allowDecimals={false} domain={[0, (max: number) => Math.max(max, 2)]} fontSize={12} />
+                <YAxis type="category" dataKey="name" width={120} fontSize={11} interval={0} />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="encountered" name="เจอบ่อย" fill={SLATE} radius={[4, 4, 0, 0]} />
-                <Bar dataKey="lostTo" name="แพ้ให้" fill={AMBER} radius={[4, 4, 0, 0]} />
+                <Bar dataKey="encountered" name="เจอบ่อย" fill={SLATE} radius={[0, 4, 4, 0]} />
+                <Bar dataKey="lostTo" name="แพ้ให้" fill={AMBER} radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

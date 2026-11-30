@@ -4,7 +4,7 @@ import { addDays, addMonths } from './dates'
 import { priceSignature } from './money'
 import type { Approval, CheckItem, Competitor, Customer, Db, Deal, Stage, User } from './types'
 
-export const DB_VERSION = 3
+export const DB_VERSION = 4
 
 /** default reps in the demo data; the live list is db.settings.salesReps */
 export const SALES_REPS = ['สมชาย ใจดี', 'สุภาพร แสงทอง', 'ธนากร วงศ์ไทย', 'วิมล รักงาน']
@@ -132,6 +132,14 @@ const SPECS: Spec[] = [
   { id: 24, cust: 6, stage: 'lost', pkg: 'occ', heads: 70, checkup: -20, lost: { reason: 'คู่แข่งมีความสัมพันธ์เดิม', winner: 2 }, competitors: [2] },
   { id: 25, cust: 8, stage: 'lost', pkg: 'full', heads: 30, checkup: -45, lost: { reason: 'วันตรวจไม่ตรง', note: 'ลูกค้าขอเลื่อนเป็นปีหน้า' } },
   { id: 26, cust: 10, stage: 'lost', pkg: 'vax', heads: 120, checkup: -10, lost: { reason: 'ลูกค้ายกเลิกงบ', winner: 1 }, competitors: [1, 5] },
+  { id: 28, cust: 1, stage: 'lost', pkg: 'basic', heads: 90, checkup: -25, lost: { reason: 'ราคาสูงกว่า', winner: 3 }, competitors: [3] },
+  { id: 29, cust: 3, stage: 'lost', pkg: 'occ', heads: 75, checkup: -40, lost: { reason: 'ราคาสูงกว่า', winner: 1 }, competitors: [1, 2] },
+  { id: 30, cust: 5, stage: 'lost', pkg: 'full', heads: 50, checkup: -15, lost: { reason: 'ราคาสูงกว่า', winner: 2 }, competitors: [2] },
+  { id: 31, cust: 7, stage: 'lost', pkg: 'basic', heads: 110, checkup: -55, lost: { reason: 'ราคาสูงกว่า', winner: 4 }, competitors: [4, 1] },
+  { id: 32, cust: 9, stage: 'lost', pkg: 'occ', heads: 60, checkup: -35, lost: { reason: 'คู่แข่งมีความสัมพันธ์เดิม', winner: 3 }, competitors: [3] },
+  { id: 33, cust: 11, stage: 'lost', pkg: 'vax', heads: 80, checkup: -18, lost: { reason: 'วันตรวจไม่ตรง', note: 'วันตรวจชนกับช่วงปิดบัญชี' } },
+  { id: 34, cust: 12, stage: 'lost', pkg: 'basic', heads: 70, checkup: -60, lost: { reason: 'ลูกค้ายกเลิกงบ' } },
+  { id: 35, cust: 13, stage: 'lost', pkg: 'full', heads: 40, checkup: -12, lost: { reason: 'อื่นๆ', note: 'ลูกค้าตรวจกับโรงพยาบาลในเครือ' } },
 ]
 
 const pad = (n: number, w = 2) => String(n).padStart(w, '0')

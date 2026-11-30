@@ -20,7 +20,9 @@ export default function Customers() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className={h1}>ลูกค้า</h1>
         <div className="flex flex-wrap gap-2">
-          <input className={`${input} w-56`} placeholder="ค้นหาชื่อลูกค้า" aria-label="ค้นหาชื่อลูกค้า" value={q} onChange={(e) => setQ(e.target.value)} />
+          <div className="w-full sm:w-56">
+            <input className={input} placeholder="ค้นหาชื่อลูกค้า" aria-label="ค้นหาชื่อลูกค้า" value={q} onChange={(e) => setQ(e.target.value)} />
+          </div>
           <button type="button" className={btn} onClick={() => setAdding(true)}>
             เพิ่มลูกค้า
           </button>
@@ -36,7 +38,30 @@ export default function Customers() {
           }}
         />
       )}
-      <div className={`${card} overflow-x-auto`}>
+      <ul className="space-y-2 sm:hidden">
+        {rows.map((c) => {
+          const t = customerTotals(db, c.id)
+          const next = nextCheckupFor(c.id, db.deals)
+          return (
+            <li key={c.id} className={`${card} p-3`}>
+              <Link className={`${link} text-sm font-medium`} to={`/customers/${c.id}`}>
+                {c.name}
+              </Link>
+              <p className="text-xs text-slate-600">
+                {c.province} · {c.contactName}
+              </p>
+              <div className="mt-1 flex flex-wrap justify-between gap-x-3 text-sm">
+                <span>
+                  {t.dealCount} ดีล · {formatBaht(t.totalValue)}
+                </span>
+                <span className="text-slate-600">ตรวจถัดไป {next ? formatThaiDate(next) : '-'}</span>
+              </div>
+            </li>
+          )
+        })}
+        {rows.length === 0 && <li className="text-sm text-slate-500">ไม่พบลูกค้าที่ตรงกับคำค้น</li>}
+      </ul>
+      <div className={`${card} hidden overflow-x-auto sm:block`}>
         <table className="w-full">
           <thead className="border-b border-slate-200 bg-slate-50">
             <tr>

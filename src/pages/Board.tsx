@@ -137,7 +137,9 @@ export default function Board() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className={h1}>บอร์ดดีล</h1>
-        <input className={`${input} w-56`} placeholder="ค้นหาชื่อลูกค้า" aria-label="ค้นหาชื่อลูกค้า" value={q} onChange={(e) => setQ(e.target.value)} />
+        <div className="w-full sm:w-56">
+          <input className={input} placeholder="ค้นหาชื่อลูกค้า" aria-label="ค้นหาชื่อลูกค้า" value={q} onChange={(e) => setQ(e.target.value)} />
+        </div>
       </div>
       {me?.role === 'exec' && repOptions.length > 1 && <RepFilter options={repOptions} selected={reps} onChange={setReps} />}
       <p className="text-sm text-slate-500">ลากการ์ดข้ามคอลัมน์เพื่อเปลี่ยนขั้นตอน (ย้อนกลับได้)</p>

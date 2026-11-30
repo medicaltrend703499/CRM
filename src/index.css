@@ -21,3 +21,16 @@ body {
   background: #f6f7f9;
   color: #1f2933;
 }
+
+/* horizontal nav on phones: hide the scrollbar, fade the right edge to hint at more items */
+.nav-scroll {
+  scrollbar-width: none;
+}
+.nav-scroll::-webkit-scrollbar {
+  display: none;
+}
+@media (max-width: 767px) {
+  .nav-scroll {
+    mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+  }
+}

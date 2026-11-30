@@ -74,7 +74,31 @@ export default function CheckItems() {
       <p className="text-sm text-slate-500">
         {isExec ? 'แก้ราคาที่นี่ไม่กระทบดีลเก่า (ดีลเก็บราคาไว้ตอนเพิ่มรายการ)' : 'ดูได้อย่างเดียว — เพิ่ม แก้ไข หรือปิดใช้งานรายการตรวจได้เฉพาะผู้บริหาร'}
       </p>
-      <div className={`${card} overflow-x-auto`}>
+      <ul className="space-y-2 sm:hidden">
+        {db.checkItems.map((i) => (
+          <li key={i.id} className={`${card} space-y-1 p-3 ${i.active ? '' : 'bg-slate-50 text-slate-500'}`}>
+            <div className="flex items-start justify-between gap-2">
+              <span className="text-sm font-medium">{i.name}</span>
+              <span className="shrink-0 text-xs">{i.active ? 'ใช้งาน' : 'ปิดใช้งาน'}</span>
+            </div>
+            <p className="text-xs text-slate-600">{i.category}</p>
+            <p className="text-sm">
+              ขาย {formatBaht(i.price)} · ทุน {formatBaht(i.cost)} · กำไร {formatPct(i.price === 0 ? 0 : ((i.price - i.cost) / i.price) * 100)}
+            </p>
+            {isExec && (
+              <div className="flex gap-2 pt-1">
+                <button type="button" className={btn2} onClick={() => setEditing(i)}>
+                  แก้ไข
+                </button>
+                <button type="button" className={btn2} onClick={() => store.saveCheckItem({ ...i, active: !i.active })}>
+                  {i.active ? 'ปิดใช้งาน' : 'เปิดใช้งาน'}
+                </button>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      <div className={`${card} hidden overflow-x-auto sm:block`}>
         <table className="w-full">
           <thead className="border-b border-slate-200 bg-slate-50">
             <tr>

@@ -13,7 +13,7 @@ export const input =
 export const card = 'rounded-xl border border-slate-200 bg-white shadow-sm'
 export const cardLink = `${card} transition hover:-translate-y-0.5 hover:shadow-md ${focus}`
 
-export const th = 'px-3 py-2 text-left text-xs font-medium text-slate-500 whitespace-nowrap'
+export const th = 'px-3 py-2 text-left text-xs font-medium text-slate-600 whitespace-nowrap'
 export const td = 'px-3 py-2 text-sm whitespace-nowrap'
 export const link = 'text-teal-700 underline-offset-2 hover:underline'
 export const h1 = 'text-xl font-bold text-slate-900'

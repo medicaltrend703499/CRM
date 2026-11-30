@@ -15,7 +15,7 @@ describe('buildSeed', () => {
     expect(db.customers.length).toBeGreaterThanOrEqual(15)
     expect(db.customers.length).toBeLessThanOrEqual(20)
     expect(db.deals.length).toBeGreaterThanOrEqual(22)
-    expect(db.deals.length).toBeLessThanOrEqual(28)
+    expect(db.deals.length).toBeLessThanOrEqual(36)
     expect(db.competitors.length).toBeGreaterThanOrEqual(4)
     expect(db.competitors.length).toBeLessThanOrEqual(5)
     expect(SALES_REPS.length).toBeGreaterThanOrEqual(3)
@@ -36,10 +36,10 @@ describe('buildSeed', () => {
   it('covers every stage', () => {
     for (const s of STAGES) expect(db.deals.some((d) => d.stage === s)).toBe(true)
   })
-  it('has 3-4 lost deals, each with a reason', () => {
+  it('has several lost deals, each with a reason', () => {
     const lost = db.deals.filter((d) => d.stage === 'lost')
     expect(lost.length).toBeGreaterThanOrEqual(3)
-    expect(lost.length).toBeLessThanOrEqual(4)
+    expect(lost.length).toBeLessThanOrEqual(12)
     expect(lost.every((d) => d.lostReason)).toBe(true)
   })
   it('has at least 2 pending approvals and exactly 1 rejected', () => {
