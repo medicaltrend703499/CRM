@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Field } from '../components/Field'
 import { btn, btn2, card, h1, input, td, th } from '../components/ui'
-import { useDb, useStore } from '../data/StoreProvider'
+import { useDb, useSession, useStore } from '../data/StoreProvider'
 import { formatBaht, formatPct } from '../domain/format'
 import type { CheckItem } from '../domain/types'
 
@@ -43,21 +43,24 @@ function ItemForm({ initial, onSave, onCancel }: { initial: CheckItem; onSave: (
 export default function CheckItems() {
   const db = useDb()
   const store = useStore()
+  const isExec = useSession()?.role === 'exec' // the catalogue is read-only for sales
   const [editing, setEditing] = useState<CheckItem | null>(null)
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <h1 className={h1}>รายการตรวจ</h1>
-        <button
-          type="button"
-          className={btn}
-          onClick={() => setEditing({ id: store.newId('k'), name: '', category: '', price: 0, cost: 0, active: true })}
-        >
-          เพิ่มรายการ
-        </button>
+        {isExec && (
+          <button
+            type="button"
+            className={btn}
+            onClick={() => setEditing({ id: store.newId('k'), name: '', category: '', price: 0, cost: 0, active: true })}
+          >
+            เพิ่มรายการ
+          </button>
+        )}
       </div>
-      {editing && (
+      {isExec && editing && (
         <ItemForm
           key={editing.id}
           initial={editing}
@@ -68,7 +71,9 @@ export default function CheckItems() {
           }}
         />
       )}
-      <p className="text-sm text-slate-500">แก้ราคาที่นี่ไม่กระทบดีลเก่า (ดีลเก็บราคาไว้ตอนเพิ่มรายการ)</p>
+      <p className="text-sm text-slate-500">
+        {isExec ? 'แก้ราคาที่นี่ไม่กระทบดีลเก่า (ดีลเก็บราคาไว้ตอนเพิ่มรายการ)' : 'ดูได้อย่างเดียว — เพิ่ม แก้ไข หรือปิดใช้งานรายการตรวจได้เฉพาะผู้บริหาร'}
+      </p>
       <div className={`${card} overflow-x-auto`}>
         <table className="w-full">
           <thead className="border-b border-slate-200 bg-slate-50">
@@ -92,12 +97,16 @@ export default function CheckItems() {
                 <td className={`${td} text-right`}>{formatPct(i.price === 0 ? 0 : ((i.price - i.cost) / i.price) * 100)}</td>
                 <td className={td}>{i.active ? 'ใช้งาน' : 'ปิดใช้งาน'}</td>
                 <td className={`${td} space-x-2`}>
-                  <button type="button" className={btn2} onClick={() => setEditing(i)}>
-                    แก้ไข
-                  </button>
-                  <button type="button" className={btn2} onClick={() => store.saveCheckItem({ ...i, active: !i.active })}>
-                    {i.active ? 'ปิดใช้งาน' : 'เปิดใช้งาน'}
-                  </button>
+                  {isExec && (
+                    <>
+                      <button type="button" className={btn2} onClick={() => setEditing(i)}>
+                        แก้ไข
+                      </button>
+                      <button type="button" className={btn2} onClick={() => store.saveCheckItem({ ...i, active: !i.active })}>
+                        {i.active ? 'ปิดใช้งาน' : 'เปิดใช้งาน'}
+                      </button>
+                    </>
+                  )}
                 </td>
               </tr>
             ))}

@@ -147,6 +147,19 @@ describe('accounts', () => {
     expect(() => s.decideApproval(p.id, 'approved')).not.toThrow()
   })
 
+  it('only an exec session can add, edit or switch off check items', () => {
+    const { s } = freshWithSession()
+    const item = { ...s.getDb().checkItems[0] }
+    expect(() => s.saveCheckItem({ ...item, active: false })).toThrow() // nobody
+    s.login('sales1', 'sales1234')
+    expect(() => s.saveCheckItem({ ...item, price: item.price + 1 })).toThrow() // sales
+    expect(s.getDb().checkItems[0]).toEqual(item)
+    s.logout()
+    s.login('admin', 'admin1234')
+    s.saveCheckItem({ ...item, active: false })
+    expect(s.getDb().checkItems[0].active).toBe(false)
+  })
+
   it('history records the role of the signed-in user', () => {
     const { s } = freshWithSession()
     s.login('sales1', 'sales1234')

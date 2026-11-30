@@ -157,7 +157,10 @@ export function createStore(p: Persistence, today: () => string, session: Sessio
     },
     newId: (prefix) => `${prefix}-${crypto.randomUUID()}`,
     saveCustomer: (c) => commit({ ...db, customers: upsert(db.customers, c) }),
-    saveCheckItem: (i) => commit({ ...db, checkItems: upsert(db.checkItems, i) }),
+    saveCheckItem(i) {
+      if (getSession()?.role !== 'exec') throw new Error('เฉพาะผู้บริหารแก้ไขรายการตรวจได้')
+      commit({ ...db, checkItems: upsert(db.checkItems, i) })
+    },
     saveCompetitor: (c) => commit({ ...db, competitors: upsert(db.competitors, c) }),
     saveDeal,
     moveDeal(id, to, lost) {
