@@ -15,6 +15,7 @@ import type { KeyboardEventHandler } from 'react'
 import { Link } from 'react-router-dom'
 import { ApprovalBadge, StageBadge } from '../components/Badges'
 import { LostDialog } from '../components/LostDialog'
+import { RepFilter } from '../components/RepFilter'
 import { cardLink, h1, input } from '../components/ui'
 import { useDb, useSession, useStore } from '../data/StoreProvider'
 import { formatBaht, formatPct, formatThaiDate } from '../domain/format'
@@ -35,8 +36,9 @@ function DealCard({ deal, customer, dragging }: { deal: Deal; customer?: Custome
         <span className="text-sm font-bold">{formatBaht(m.value)}</span>
         <span className="text-xs text-slate-600">กำไร {formatPct(m.profitPct)}</span>
       </div>
-      <p className="text-xs text-slate-500">
-        ตรวจ {formatThaiDate(deal.checkupDate)} · {deal.salesRep || 'ไม่มีเซลล์'}
+      <p className="text-xs text-slate-500">ตรวจ {formatThaiDate(deal.checkupDate)}</p>
+      <p className="truncate text-xs text-slate-500" title={deal.salesRep}>
+        เซลล์ {deal.salesRep || '-'}
       </p>
       <ApprovalBadge status={deal.approval.status} />
     </div>
@@ -137,30 +139,7 @@ export default function Board() {
         <h1 className={h1}>บอร์ดดีล</h1>
         <input className={`${input} w-56`} placeholder="ค้นหาชื่อลูกค้า" aria-label="ค้นหาชื่อลูกค้า" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
-      {me?.role === 'exec' && repOptions.length > 1 && (
-        <div role="group" aria-label="กรองตามเซลล์ (เลือกได้หลายคน)" className="flex flex-wrap items-center gap-2">
-          <span className="text-sm text-slate-600">เซลล์:</span>
-          {repOptions.map((r) => {
-            const on = reps.includes(r)
-            return (
-              <button
-                key={r}
-                type="button"
-                aria-pressed={on}
-                onClick={() => setReps(on ? reps.filter((x) => x !== r) : [...reps, r])}
-                className={`min-h-11 rounded-full border px-3 text-sm transition focus-visible:outline-2 focus-visible:outline-teal-700 sm:min-h-8 ${on ? 'border-teal-700 bg-teal-700 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'}`}
-              >
-                {r}
-              </button>
-            )
-          })}
-          {reps.length > 0 && (
-            <button type="button" onClick={() => setReps([])} className="min-h-11 px-2 text-sm text-teal-700 underline-offset-2 hover:underline sm:min-h-8">
-              ล้างตัวกรอง
-            </button>
-          )}
-        </div>
-      )}
+      {me?.role === 'exec' && repOptions.length > 1 && <RepFilter options={repOptions} selected={reps} onChange={setReps} />}
       <p className="text-sm text-slate-500">ลากการ์ดข้ามคอลัมน์เพื่อเปลี่ยนขั้นตอน (ย้อนกลับได้)</p>
       {toast && (
         <div role="status" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
