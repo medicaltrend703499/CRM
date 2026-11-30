@@ -24,7 +24,7 @@ export function Layout() {
     <div className="min-h-screen">
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-2">
-          <span className="text-base font-bold text-teal-800">CRM งานตรวจ</span>
+          <span className="text-base font-bold text-teal-800">Medical Trend Lab</span>
           <nav aria-label="เมนูหลัก" className="order-3 -mx-1 flex w-full gap-1 overflow-x-auto md:order-none md:w-auto">
             {nav.map(([to, label]) => (
               <NavLink

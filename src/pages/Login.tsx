@@ -14,7 +14,7 @@ export default function Login() {
 
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-4 px-4 py-8">
-      <h1 className="text-2xl font-bold text-teal-800">CRM งานตรวจ</h1>
+      <h1 className="text-2xl font-bold text-teal-800">Medical Trend Lab</h1>
       <form
         className={`${card} space-y-3 p-5`}
         onSubmit={(e) => {
