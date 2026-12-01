@@ -85,7 +85,7 @@ export function createStore(p: Persistence, today: () => string, session: Sessio
     } else {
       next = d
     }
-    if (next.stage === 'quote') next = { ...next, approval: computeApproval(next, db.settings.approvalThresholdPct) }
+    if (next.stage === 'quote') next = { ...next, approval: computeApproval(next, db.settings.approvalThresholdPct, db.settings.requireAllApproval) }
     if (next.stage === 'paid') {
       if (!next.checkupDate) throw new Error('ดีลที่เก็บเงินแล้วต้องมีวันที่ตรวจ')
       next = { ...next, nextCheckupDate: addMonths(next.checkupDate, next.recallMonths) }
@@ -169,7 +169,7 @@ export function createStore(p: Persistence, today: () => string, session: Sessio
       if (!check.ok) return check
       if (to === 'lost' && !lost?.reason) return { ok: false, reason: 'ต้องระบุเหตุผลที่แพ้' }
       patchDeal(
-        moveDealDomain(deal, to, { nowIso: today(), role: getSession()?.role ?? 'sales', thresholdPct: db.settings.approvalThresholdPct, lost }),
+        moveDealDomain(deal, to, { nowIso: today(), role: getSession()?.role ?? 'sales', thresholdPct: db.settings.approvalThresholdPct, requireAll: db.settings.requireAllApproval, lost }),
       )
       return { ok: true }
     },
@@ -179,8 +179,8 @@ export function createStore(p: Persistence, today: () => string, session: Sessio
       patchDeal(decide(findDeal(id), decision, me.displayName, note, today()))
     },
     saveSettings(s) {
-      const changed = s.approvalThresholdPct !== db.settings.approvalThresholdPct
-      commit({ ...db, settings: s, deals: changed ? recomputeQuoteDeals(db.deals, s.approvalThresholdPct) : db.deals })
+      const changed = s.approvalThresholdPct !== db.settings.approvalThresholdPct || !!s.requireAllApproval !== !!db.settings.requireAllApproval
+      commit({ ...db, settings: s, deals: changed ? recomputeQuoteDeals(db.deals, s.approvalThresholdPct, s.requireAllApproval) : db.deals })
     },
     dismissReminder: (dealId) => patchDeal({ ...findDeal(dealId), reminderDismissed: true }),
     createNextRound(dealId) {

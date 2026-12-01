@@ -183,7 +183,7 @@ function buildDeal(s: Spec, today: string, items: CheckItem[]): Deal {
     base.lostNote = s.lost.note
     base.winnerCompetitorId = s.lost.winner ? `x${s.lost.winner}` : undefined
   }
-  let approval: Approval = computeApproval(base, 20)
+  let approval: Approval = computeApproval(base, 20, base.stage === 'quote') // require-all applies to quotes only; later stages are never pending
   if (s.approval) {
     approval = { status: s.approval, by: 'ผู้บริหาร', at: addDays(today, -3), note: s.approval === 'approved' ? 'อนุมัติเพื่อรักษาลูกค้า' : 'กำไรต่ำเกินไป', signature: priceSignature(base) }
   }
@@ -197,7 +197,7 @@ export function buildSeed(today: string): Db {
     checkItems: CHECK_ITEMS.map((i) => ({ ...i })),
     competitors: COMPETITORS.map((c) => ({ ...c })),
     deals: SPECS.map((s) => buildDeal(s, today, CHECK_ITEMS)),
-    settings: { approvalThresholdPct: 20, lostReasons: [...LOST_REASONS], salesReps: [...SALES_REPS] },
+    settings: { approvalThresholdPct: 20, requireAllApproval: true, lostReasons: [...LOST_REASONS], salesReps: [...SALES_REPS] },
     users: buildSeedUsers(),
   }
 }

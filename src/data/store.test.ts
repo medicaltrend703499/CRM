@@ -254,12 +254,26 @@ describe('store', () => {
 
   it('changing the threshold re-evaluates quote deals only', () => {
     const s = fresh()
+    s.saveSettings({ ...s.getDb().settings, requireAllApproval: false })
     s.saveDeal(makeDeal({ id: 'q30', lines: [line({ price: 1000, cost: 700 })] })) // 30%
     s.saveDeal(makeDeal({ id: 'a30', stage: 'accepted', lines: [line({ price: 1000, cost: 700 })] }))
     expect(s.getDb().deals.find((d) => d.id === 'q30')!.approval.status).toBe('none')
     s.saveSettings({ ...s.getDb().settings, approvalThresholdPct: 40 })
     expect(s.getDb().deals.find((d) => d.id === 'q30')!.approval.status).toBe('pending')
     expect(s.getDb().deals.find((d) => d.id === 'a30')!.approval.status).toBe('none')
+  })
+
+  it('require-all makes every quote pending (even high profit) and only quotes', () => {
+    const s = fresh()
+    s.saveSettings({ ...s.getDb().settings, requireAllApproval: false })
+    s.saveDeal(makeDeal({ id: 'q30', lines: [line({ price: 1000, cost: 700 })] }))
+    s.saveDeal(makeDeal({ id: 'a30', stage: 'accepted', lines: [line({ price: 1000, cost: 700 })] }))
+    expect(s.getDb().deals.find((d) => d.id === 'q30')!.approval.status).toBe('none')
+    s.saveSettings({ ...s.getDb().settings, requireAllApproval: true })
+    expect(s.getDb().deals.find((d) => d.id === 'q30')!.approval.status).toBe('pending')
+    expect(s.getDb().deals.find((d) => d.id === 'a30')!.approval.status).toBe('none')
+    s.saveSettings({ ...s.getDb().settings, requireAllApproval: false })
+    expect(s.getDb().deals.find((d) => d.id === 'q30')!.approval.status).toBe('none')
   })
 
   it('sales reps can be added and removed; existing deals keep their rep name', () => {

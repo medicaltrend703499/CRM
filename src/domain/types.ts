@@ -82,6 +82,8 @@ export interface Competitor {
 
 export interface Settings {
   approvalThresholdPct: number
+  /** every quote needs an executive decision, regardless of profit (missing = off, for older saved data) */
+  requireAllApproval?: boolean
   lostReasons: string[]
   /** names selectable as "เซลล์ผู้ดูแล"; managed on the settings page */
   salesReps: string[]

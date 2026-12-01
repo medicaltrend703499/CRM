@@ -62,7 +62,7 @@ describe('buildSeed', () => {
   })
   it('every stored approval matches computeApproval', () => {
     for (const d of db.deals) {
-      expect(computeApproval(d, db.settings.approvalThresholdPct).status, d.id).toBe(d.approval.status)
+      expect(computeApproval(d, db.settings.approvalThresholdPct, d.stage === 'quote' && db.settings.requireAllApproval).status, d.id).toBe(d.approval.status)
     }
   })
   it('every paid deal has dates; every deal refers to real customers and items', () => {

@@ -46,7 +46,7 @@ export function canMove(deal: Deal, to: Stage): MoveCheck {
 export function moveDeal(
   deal: Deal,
   to: Stage,
-  ctx: { nowIso: string; role: Role; thresholdPct: number; lost?: LostInfo },
+  ctx: { nowIso: string; role: Role; thresholdPct: number; requireAll?: boolean; lost?: LostInfo },
 ): Deal {
   const check = canMove(deal, to)
   if (!check.ok) throw new Error(check.reason)
@@ -68,7 +68,7 @@ export function moveDeal(
     next.lostNote = ctx.lost.note
     next.winnerCompetitorId = ctx.lost.winnerCompetitorId
   }
-  if (to === 'quote') next = { ...next, approval: computeApproval(next, ctx.thresholdPct) }
+  if (to === 'quote') next = { ...next, approval: computeApproval(next, ctx.thresholdPct, ctx.requireAll) }
   next.history = [
     ...deal.history,
     { at: ctx.nowIso, action: 'ย้ายขั้นตอน', from: deal.stage, to, role: ctx.role },

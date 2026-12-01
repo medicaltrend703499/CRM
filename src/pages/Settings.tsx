@@ -21,6 +21,19 @@ export default function Settings() {
 
       <section className={`${card} space-y-3 p-4`}>
         <h2 className="font-medium">เกณฑ์ %กำไรที่ต้องให้ผู้บริหารอนุมัติ</h2>
+        <label className="flex min-h-11 items-start gap-2 text-sm sm:min-h-0">
+          <input
+            type="checkbox"
+            className="mt-1 size-4 accent-teal-700"
+            disabled={!isExec}
+            checked={!!db.settings.requireAllApproval}
+            onChange={(e) => store.saveSettings({ ...db.settings, requireAllApproval: e.target.checked })}
+          />
+          <span>
+            ต้องอนุมัติทุกดีล
+            <span className="block text-slate-500">เปิดแล้วทุกใบเสนอราคารอผู้บริหารตัดสินใจก่อน ไม่ว่ากำไรเท่าไร (เกณฑ์ด้านล่างจะไม่ถูกใช้)</span>
+          </span>
+        </label>
         <form
           className="flex flex-wrap items-end gap-2"
           onSubmit={(e) => {
@@ -29,7 +42,7 @@ export default function Settings() {
           }}
         >
           <Field label="ดีลที่กำไรต่ำกว่า (%)" hint="ดีลในขั้นเสนอราคาจะถูกคำนวณสถานะอนุมัติใหม่">
-            <input className={`${input} w-32`} type="number" min={0} max={100} disabled={!isExec} value={threshold} onChange={(e) => setThreshold(e.target.value)} />
+            <input className={`${input} w-32`} type="number" min={0} max={100} disabled={!isExec || !!db.settings.requireAllApproval} value={threshold} onChange={(e) => setThreshold(e.target.value)} />
           </Field>
           <button type="submit" className={btn} disabled={!isExec || !pctValid}>
             บันทึก

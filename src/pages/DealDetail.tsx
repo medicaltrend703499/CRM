@@ -220,7 +220,9 @@ export default function DealDetail() {
         <section className={`${card} space-y-3 p-4`}>
           <h2 className="font-medium">การอนุมัติราคา</h2>
           {deal.approval.status === 'none' && (
-            <p className="text-sm text-slate-600">ไม่ต้องอนุมัติ (กำไรไม่ต่ำกว่าเกณฑ์ {db.settings.approvalThresholdPct}% หรือยังไม่มีรายการ)</p>
+            <p className="text-sm text-slate-600">{db.settings.requireAllApproval
+                ? 'ยังไม่มีรายการตรวจ จึงยังไม่ต้องอนุมัติ'
+                : `ไม่ต้องอนุมัติ (กำไรไม่ต่ำกว่าเกณฑ์ ${db.settings.approvalThresholdPct}% หรือยังไม่มีรายการ)`}</p>
           )}
           {deal.approval.status !== 'none' && (
             <p className="text-sm">
@@ -278,7 +280,7 @@ export default function DealDetail() {
           )}
         </section>
         <section className={`${card} space-y-3 p-4`}>
-          <h2 className="font-medium">หมายเหตุ</h2>
+          <h2 className="font-medium">หมายเหตุดีล</h2>
           <textarea className={input} rows={3} aria-label="หมายเหตุดีล" value={deal.note ?? ''} onChange={(e) => update({ note: e.target.value })} />
         </section>
       </div>

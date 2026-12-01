@@ -6,6 +6,10 @@ const low = (p = {}) => makeDeal({ lines: [line({ qty: 1, price: 1000, cost: 850
 const high = (p = {}) => makeDeal({ lines: [line({ qty: 1, price: 1000, cost: 700 })], ...p }) // 30%
 
 describe('computeApproval', () => {
+  it('requireAll: pending even when profit is above the threshold', () => {
+    expect(computeApproval(high(), 20, true).status).toBe('pending')
+    expect(computeApproval(makeDeal({ lines: [] }), 20, true).status).toBe('none')
+  })
   it('pending below threshold', () => expect(computeApproval(low(), 20).status).toBe('pending'))
   it('none at exactly the threshold', () => {
     const d = makeDeal({ lines: [line({ qty: 1, price: 1000, cost: 800 })] })
