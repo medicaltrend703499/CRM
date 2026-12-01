@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Field } from '../components/Field'
+import { Modal } from '../components/Modal'
 import { btn, btn2, card, h1, input, td, th } from '../components/ui'
 import { useDb, useSession, useStore } from '../data/StoreProvider'
 import type { Result } from '../data/store'
@@ -9,16 +10,15 @@ function PasswordReset({ user, onDone }: { user: User; onDone: (r: Result) => vo
   const store = useStore()
   const [open, setOpen] = useState(false)
   const [pw, setPw] = useState('')
-  if (!open) {
-    return (
+  return (
+    <>
       <button type="button" className={btn2} onClick={() => setOpen(true)} aria-label={`ตั้งรหัสผ่านใหม่ให้ ${user.username}`}>
         ตั้งรหัสผ่านใหม่
       </button>
-    )
-  }
-  return (
+      {open && (
+        <Modal title={`ตั้งรหัสผ่านใหม่ให้ ${user.username}`} onClose={() => setOpen(false)}>
     <form
-      className="flex gap-2"
+      className="space-y-3 p-4"
       onSubmit={(e) => {
         e.preventDefault()
         const r = store.setPassword(user.id, pw)
@@ -29,14 +29,21 @@ function PasswordReset({ user, onDone }: { user: User; onDone: (r: Result) => vo
         }
       }}
     >
-      <input className={`${input} w-40`} type="password" aria-label={`รหัสผ่านใหม่ของ ${user.username}`} autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} autoFocus />
-      <button type="submit" className={btn}>
-        บันทึก
-      </button>
-      <button type="button" className={btn2} onClick={() => setOpen(false)}>
-        ยกเลิก
-      </button>
+      <Field label="รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)">
+        <input className={input} type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} required />
+      </Field>
+      <div className="flex gap-2">
+        <button type="submit" className={btn}>
+          บันทึก
+        </button>
+        <button type="button" className={btn2} onClick={() => setOpen(false)}>
+          ยกเลิก
+        </button>
+      </div>
     </form>
+        </Modal>
+      )}
+    </>
   )
 }
 
@@ -50,20 +57,28 @@ export default function Users() {
   const [role, setRole] = useState<Role>('sales')
   const [repName, setRepName] = useState('')
   const [password, setPassword] = useState('')
+  const [adding, setAdding] = useState(false)
 
   const report = (r: Result, okText: string) => setMsg(r.ok ? { ok: true, text: okText } : { ok: false, text: r.reason })
 
   return (
     <div className="space-y-4">
-      <h1 className={h1}>ผู้ใช้</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className={h1}>ผู้ใช้</h1>
+        <button type="button" className={btn} onClick={() => setAdding(true)}>
+          เพิ่มบัญชีผู้ใช้
+        </button>
+      </div>
       {msg && (
         <p role="status" className={`rounded-lg p-3 text-sm ${msg.ok ? 'bg-emerald-50 text-emerald-900' : 'bg-amber-50 text-amber-900'}`}>
           {msg.text}
         </p>
       )}
 
+      {adding && (
+      <Modal title="เพิ่มบัญชีผู้ใช้" onClose={() => setAdding(false)}>
       <form
-        className={`${card} grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3`}
+        className="grid gap-3 p-4 sm:grid-cols-2"
         onSubmit={(e) => {
           e.preventDefault()
           const r = store.createUser({ username, displayName, role, repName: repName || undefined, password })
@@ -73,10 +88,10 @@ export default function Users() {
             setDisplayName('')
             setPassword('')
             setRepName('')
+            setAdding(false)
           }
         }}
       >
-        <h2 className="font-medium sm:col-span-2 lg:col-span-3">เพิ่มบัญชีผู้ใช้</h2>
         <Field label="ชื่อผู้ใช้ (สำหรับล็อกอิน)">
           <input className={input} value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="off" required />
         </Field>
@@ -102,12 +117,17 @@ export default function Users() {
         <Field label="รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)">
           <input className={input} type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         </Field>
-        <div className="flex items-end">
+        <div className="flex gap-2 sm:col-span-2">
           <button type="submit" className={btn}>
             สร้างบัญชี
           </button>
+          <button type="button" className={btn2} onClick={() => setAdding(false)}>
+            ยกเลิก
+          </button>
         </div>
       </form>
+      </Modal>
+      )}
 
       <div className={`${card} overflow-x-auto`}>
         <table className="w-full">

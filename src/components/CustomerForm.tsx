@@ -7,7 +7,10 @@ export function CustomerForm({
   initial,
   onSave,
   onCancel,
+  bare,
 }: {
+  /** bare: no card border/shadow, for use inside a modal that already provides one */
+  bare?: boolean
   initial: Customer
   onSave: (c: Customer) => void
   onCancel: () => void
@@ -17,7 +20,7 @@ export function CustomerForm({
   const valid = c.name.trim() !== ''
   return (
     <form
-      className={`${card} grid gap-3 p-4 sm:grid-cols-2`}
+      className={`${bare ? '' : card} grid gap-3 p-4 sm:grid-cols-2`}
       onSubmit={(e) => {
         e.preventDefault()
         if (valid) onSave({ ...c, name: c.name.trim() })

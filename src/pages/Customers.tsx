@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CustomerForm } from '../components/CustomerForm'
+import { Modal } from '../components/Modal'
 import { btn, card, h1, input, link, td, th } from '../components/ui'
 import { useDb, useStore } from '../data/StoreProvider'
 import { customerTotals } from '../domain/dashboard'
@@ -29,14 +30,17 @@ export default function Customers() {
         </div>
       </div>
       {adding && (
-        <CustomerForm
-          initial={{ id: store.newId('c'), name: '', province: '', address: '', contactName: '', phone: '' }}
-          onCancel={() => setAdding(false)}
-          onSave={(c) => {
-            store.saveCustomer(c)
-            navigate(`/customers/${c.id}`)
-          }}
-        />
+        <Modal title="เพิ่มลูกค้า" onClose={() => setAdding(false)}>
+          <CustomerForm
+            bare
+            initial={{ id: store.newId('c'), name: '', province: '', address: '', contactName: '', phone: '' }}
+            onCancel={() => setAdding(false)}
+            onSave={(c) => {
+              store.saveCustomer(c)
+              navigate(`/customers/${c.id}`)
+            }}
+          />
+        </Modal>
       )}
       <ul className="space-y-2 sm:hidden">
         {rows.map((c) => {

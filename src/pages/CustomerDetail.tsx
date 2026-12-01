@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { StageBadge } from '../components/Badges'
 import { CustomerForm } from '../components/CustomerForm'
+import { Modal } from '../components/Modal'
 import { btn, btn2, card, h1, link, td, th } from '../components/ui'
 import { useDb, useSession, useStore, useToday } from '../data/StoreProvider'
 import { customerTotals } from '../domain/dashboard'
@@ -60,16 +61,19 @@ export default function CustomerDetail() {
           </button>
         </div>
       </div>
-      {editing ? (
-        <CustomerForm
-          initial={c}
-          onCancel={() => setEditing(false)}
-          onSave={(x) => {
-            store.saveCustomer(x)
-            setEditing(false)
-          }}
-        />
-      ) : (
+      {editing && (
+        <Modal title="แก้ไขข้อมูลลูกค้า" onClose={() => setEditing(false)}>
+          <CustomerForm
+            bare
+            initial={c}
+            onCancel={() => setEditing(false)}
+            onSave={(x) => {
+              store.saveCustomer(x)
+              setEditing(false)
+            }}
+          />
+        </Modal>
+      )}
         <dl className={`${card} grid gap-4 p-4 text-sm sm:grid-cols-2 lg:grid-cols-3`}>
           {[
             ['จังหวัด', c.province],
@@ -87,7 +91,6 @@ export default function CustomerDetail() {
             </div>
           ))}
         </dl>
-      )}
       <div className={`${card} overflow-x-auto`}>
         <table className="w-full">
           <thead className="border-b border-slate-200 bg-slate-50">

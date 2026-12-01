@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Field } from '../components/Field'
+import { Modal } from '../components/Modal'
 import { btn, btn2, card, h1, input, td, th } from '../components/ui'
 import { useDb, useSession, useStore } from '../data/StoreProvider'
 import { formatBaht, formatPct } from '../domain/format'
@@ -10,7 +11,7 @@ function ItemForm({ initial, onSave, onCancel }: { initial: CheckItem; onSave: (
   const valid = i.name.trim() !== '' && i.price >= 0 && i.cost >= 0 && Number.isFinite(i.price) && Number.isFinite(i.cost)
   return (
     <form
-      className={`${card} grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4`}
+      className="grid gap-3 p-4 sm:grid-cols-2"
       onSubmit={(e) => {
         e.preventDefault()
         if (valid) onSave({ ...i, name: i.name.trim() })
@@ -28,7 +29,7 @@ function ItemForm({ initial, onSave, onCancel }: { initial: CheckItem; onSave: (
       <Field label="ต้นทุน/หัว (บาท)">
         <input className={input} type="number" min={0} value={i.cost} onChange={(e) => setI({ ...i, cost: Number(e.target.value) })} />
       </Field>
-      <div className="flex gap-2 sm:col-span-2 lg:col-span-4">
+      <div className="flex gap-2 sm:col-span-2">
         <button type="submit" className={btn} disabled={!valid}>
           บันทึก
         </button>
@@ -61,15 +62,17 @@ export default function CheckItems() {
         )}
       </div>
       {isExec && editing && (
-        <ItemForm
-          key={editing.id}
-          initial={editing}
-          onCancel={() => setEditing(null)}
-          onSave={(i) => {
-            store.saveCheckItem(i)
-            setEditing(null)
-          }}
-        />
+        <Modal title={db.checkItems.some((x) => x.id === editing.id) ? 'แก้ไขรายการตรวจ' : 'เพิ่มรายการตรวจ'} onClose={() => setEditing(null)}>
+          <ItemForm
+            key={editing.id}
+            initial={editing}
+            onCancel={() => setEditing(null)}
+            onSave={(i) => {
+              store.saveCheckItem(i)
+              setEditing(null)
+            }}
+          />
+        </Modal>
       )}
       <p className="text-sm text-slate-500">
         {isExec ? 'แก้ราคาที่นี่ไม่กระทบดีลเก่า (ดีลเก็บราคาไว้ตอนเพิ่มรายการ)' : 'ดูได้อย่างเดียว — เพิ่ม แก้ไข หรือปิดใช้งานรายการตรวจได้เฉพาะผู้บริหาร'}
