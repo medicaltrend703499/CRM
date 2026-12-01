@@ -1,3 +1,4 @@
+import { describePriceChanges } from '../domain/changes'
 import { computeApproval, decide, recomputeQuoteDeals } from '../domain/approval'
 import { makeUser, MIN_PASSWORD, verifyLogin } from '../domain/auth'
 import { addMonths } from '../domain/dates'
@@ -84,6 +85,11 @@ export function createStore(p: Persistence, today: () => string, session: Sessio
         throw new Error('ดีลที่ออกจากขั้นเสนอราคาแล้วแก้ราคาไม่ได้')
       }
       next = { ...d, stage: existing.stage, approval: existing.approval, history: existing.history }
+      const changes = existing.stage === 'quote' ? describePriceChanges(existing, d) : []
+      if (changes.length > 0) {
+        const me = getSession()
+        next.history = [...existing.history, { at: today(), action: 'แก้ราคา/จำนวน', role: me?.role ?? 'sales', by: me?.displayName, detail: changes.join(', ') }]
+      }
     } else {
       next = d
     }

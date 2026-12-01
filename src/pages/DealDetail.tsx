@@ -294,8 +294,9 @@ export default function DealDetail() {
               <span>
                 {h.action}
                 {h.from && h.to && ` ${STAGE_LABEL[h.from]} → ${STAGE_LABEL[h.to]}`}
+                {h.detail && `: ${h.detail}`}
               </span>
-              <span className="text-slate-500">({h.role === 'exec' ? 'ผู้บริหาร' : 'เซลล์'})</span>
+              <span className="text-slate-500">({h.by && h.by !== (h.role === 'exec' ? 'ผู้บริหาร' : 'เซลล์') ? `${h.by} · ` : ''}{h.role === 'exec' ? 'ผู้บริหาร' : 'เซลล์'})</span>
             </li>
           ))}
         </ol>

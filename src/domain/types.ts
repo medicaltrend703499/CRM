@@ -27,6 +27,10 @@ export interface HistoryEntry {
   from?: Stage
   to?: Stage
   role: Role
+  /** display name of the signed-in user (newer entries only) */
+  by?: string
+  /** what changed, e.g. a price edit */
+  detail?: string
 }
 
 export interface Deal {
