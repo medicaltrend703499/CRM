@@ -32,6 +32,8 @@ export interface Store {
   subscribe(fn: () => void): () => void
   newId(prefix: string): string
   saveCustomer(c: Customer): void
+  /** executives only, and only for customers with no deals (deals, totals and reminders hang off the customer) */
+  deleteCustomer(id: string): Result
   saveCheckItem(i: CheckItem): void
   saveCompetitor(c: Competitor): void
   saveDeal(d: Deal): void
@@ -157,6 +159,13 @@ export function createStore(p: Persistence, today: () => string, session: Sessio
     },
     newId: (prefix) => `${prefix}-${crypto.randomUUID()}`,
     saveCustomer: (c) => commit({ ...db, customers: upsert(db.customers, c) }),
+    deleteCustomer(id) {
+      if (getSession()?.role !== 'exec') return fail('เฉพาะผู้บริหารลบลูกค้าได้')
+      if (!db.customers.some((c) => c.id === id)) return fail('ไม่พบลูกค้า')
+      if (db.deals.some((d) => d.customerId === id)) return fail('ลบไม่ได้ เพราะลูกค้ารายนี้มีดีลอยู่')
+      commit({ ...db, customers: db.customers.filter((c) => c.id !== id) })
+      return { ok: true }
+    },
     saveCheckItem(i) {
       if (getSession()?.role !== 'exec') throw new Error('เฉพาะผู้บริหารแก้ไขรายการตรวจได้')
       commit({ ...db, checkItems: upsert(db.checkItems, i) })

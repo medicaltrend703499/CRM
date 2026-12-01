@@ -19,6 +19,8 @@ export default function CustomerDetail() {
   const today = useToday()
   const navigate = useNavigate()
   const [editing, setEditing] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const isExec = me?.role === 'exec'
   const c = db.customers.find((x) => x.id === id)
 
   if (!c) {
@@ -48,6 +50,11 @@ export default function CustomerDetail() {
           <button type="button" className={btn2} onClick={() => setEditing(true)}>
             แก้ไขข้อมูล
           </button>
+          {isExec && deals.length === 0 && (
+            <button type="button" className={btn2} onClick={() => setDeleting(true)}>
+              ลบลูกค้า
+            </button>
+          )}
           <button
             type="button"
             className={btn}
@@ -61,6 +68,30 @@ export default function CustomerDetail() {
           </button>
         </div>
       </div>
+      {deleting && (
+        <Modal title="ลบลูกค้า" onClose={() => setDeleting(false)}>
+          <div className="space-y-3 p-4">
+            <p className="text-sm">
+              ลบ "{c.name}" ออกจากระบบ? ลูกค้ารายนี้ยังไม่มีดีล แต่การลบกู้คืนไม่ได้
+            </p>
+            <div className="flex justify-end gap-2">
+              <button type="button" className={btn2} onClick={() => setDeleting(false)}>
+                ยกเลิก
+              </button>
+              <button
+                type="button"
+                className={btn}
+                onClick={() => {
+                  if (store.deleteCustomer(c.id).ok) navigate('/customers', { replace: true })
+                  else setDeleting(false)
+                }}
+              >
+                ลบลูกค้า
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
       {editing && (
         <Modal title="แก้ไขข้อมูลลูกค้า" onClose={() => setEditing(false)}>
           <CustomerForm

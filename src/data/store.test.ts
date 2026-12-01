@@ -160,6 +160,21 @@ describe('accounts', () => {
     expect(s.getDb().checkItems[0].active).toBe(false)
   })
 
+  it('deleteCustomer: executives only, and only customers without deals', () => {
+    const { s } = freshWithSession()
+    s.saveCustomer({ id: 'cX', name: 'ลูกค้าทดสอบ', province: '', address: '', contactName: '', phone: '' })
+    expect(s.deleteCustomer('cX').ok).toBe(false) // nobody signed in
+    s.login('sales1', 'sales1234')
+    expect(s.deleteCustomer('cX').ok).toBe(false) // sales
+    s.logout()
+    s.login('admin', 'admin1234')
+    const withDeals = s.getDb().deals[0].customerId
+    expect(s.deleteCustomer(withDeals).ok).toBe(false)
+    expect(s.getDb().customers.some((c) => c.id === withDeals)).toBe(true)
+    expect(s.deleteCustomer('cX')).toEqual({ ok: true })
+    expect(s.getDb().customers.some((c) => c.id === 'cX')).toBe(false)
+  })
+
   it('history records the role of the signed-in user', () => {
     const { s } = freshWithSession()
     s.login('sales1', 'sales1234')
