@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Field } from '../components/Field'
+import { Modal } from '../components/Modal'
 import { btn, btn2, card, h1, input } from '../components/ui'
 import { useDb, useSession, useStore } from '../data/StoreProvider'
+import { computeApproval } from '../domain/approval'
 
 export default function Settings() {
   const db = useDb()
@@ -11,7 +13,14 @@ export default function Settings() {
   const [competitor, setCompetitor] = useState('')
   const [reason, setReason] = useState('')
   const [rep, setRep] = useState('')
+  const [confirmAll, setConfirmAll] = useState(false)
   const pct = Number(threshold)
+  const requireAll = !!db.settings.requireAllApproval
+  // quotes that would newly wait for approval if the switch is turned on
+  const newlyPending = db.deals.filter(
+    (d) => d.stage === 'quote' && d.approval.status !== 'pending' && computeApproval(d, db.settings.approvalThresholdPct, true).status === 'pending',
+  ).length
+  const pendingNow = db.deals.filter((d) => d.stage === 'quote' && d.approval.status === 'pending').length
   const pctValid = threshold !== '' && Number.isFinite(pct) && pct >= 0 && pct <= 100
 
   return (
@@ -20,18 +29,19 @@ export default function Settings() {
       {!isExec && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">ตั้งค่าแก้ได้เฉพาะผู้บริหาร — ออกจากระบบแล้วเข้าด้วยบัญชีผู้บริหาร</p>}
 
       <section className={`${card} space-y-3 p-4`}>
-        <h2 className="font-medium">เกณฑ์ %กำไรที่ต้องให้ผู้บริหารอนุมัติ</h2>
+        <h2 className="font-medium">การอนุมัติราคา</h2>
         <label className="flex min-h-11 items-start gap-2 text-sm sm:min-h-0">
           <input
             type="checkbox"
             className="mt-1 size-4 accent-teal-700"
             disabled={!isExec}
-            checked={!!db.settings.requireAllApproval}
-            onChange={(e) => store.saveSettings({ ...db.settings, requireAllApproval: e.target.checked })}
+            checked={requireAll}
+            onChange={(e) => (e.target.checked ? setConfirmAll(true) : store.saveSettings({ ...db.settings, requireAllApproval: false }))}
           />
           <span>
             ต้องอนุมัติทุกดีล
             <span className="block text-slate-500">เปิดแล้วทุกใบเสนอราคารอผู้บริหารตัดสินใจก่อน ไม่ว่ากำไรเท่าไร (เกณฑ์ด้านล่างจะไม่ถูกใช้)</span>
+            {requireAll && <span className="block font-medium text-teal-800">ตอนนี้มี {pendingNow} ดีลรออนุมัติ</span>}
           </span>
         </label>
         <form
@@ -41,10 +51,10 @@ export default function Settings() {
             if (pctValid) store.saveSettings({ ...db.settings, approvalThresholdPct: pct })
           }}
         >
-          <Field label="ดีลที่กำไรต่ำกว่า (%)" hint="ดีลในขั้นเสนอราคาจะถูกคำนวณสถานะอนุมัติใหม่">
-            <input className={`${input} w-32`} type="number" min={0} max={100} disabled={!isExec || !!db.settings.requireAllApproval} value={threshold} onChange={(e) => setThreshold(e.target.value)} />
+          <Field label="ดีลที่กำไรต่ำกว่า (%)" hint={requireAll ? 'ไม่ถูกใช้ขณะเปิด "ต้องอนุมัติทุกดีล"' : 'ดีลในขั้นเสนอราคาจะถูกคำนวณสถานะอนุมัติใหม่'}>
+            <input className={`${input} w-32`} type="number" min={0} max={100} disabled={!isExec || requireAll} value={threshold} onChange={(e) => setThreshold(e.target.value)} />
           </Field>
-          <button type="submit" className={btn} disabled={!isExec || !pctValid}>
+          <button type="submit" className={btn} disabled={!isExec || !pctValid || requireAll}>
             บันทึก
           </button>
         </form>
@@ -163,6 +173,32 @@ export default function Settings() {
           รีเซ็ตข้อมูลเดโม
         </button>
       </section>
+      {confirmAll && (
+        <Modal title="เปิด “ต้องอนุมัติทุกดีล”" onClose={() => setConfirmAll(false)}>
+          <div className="space-y-3 p-4">
+            <p className="text-sm">
+              {newlyPending > 0
+                ? `จะมี ${newlyPending} ดีลในขั้นเสนอราคาที่เปลี่ยนเป็น "รออนุมัติ" และเซลล์ย้ายดีลเหล่านั้นไม่ได้จนกว่าผู้บริหารจะตัดสินใจ`
+                : 'ไม่มีดีลที่ต้องเปลี่ยนสถานะตอนนี้ แต่ใบเสนอราคาใหม่ทุกใบจะรออนุมัติ'}
+            </p>
+            <div className="flex justify-end gap-2">
+              <button type="button" className={btn2} onClick={() => setConfirmAll(false)}>
+                ยกเลิก
+              </button>
+              <button
+                type="button"
+                className={btn}
+                onClick={() => {
+                  store.saveSettings({ ...db.settings, requireAllApproval: true })
+                  setConfirmAll(false)
+                }}
+              >
+                เปิดใช้งาน
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
     </div>
   )
 }
