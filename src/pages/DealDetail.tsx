@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ApprovalBadge, StageBadge } from '../components/Badges'
+import { DecisionDialog } from '../components/DecisionDialog'
 import { Field } from '../components/Field'
 import { LostDialog } from '../components/LostDialog'
 import { NumInput } from '../components/NumInput'
@@ -19,7 +20,7 @@ export default function DealDetail() {
   const store = useStore()
   const [error, setError] = useState('')
   const [lostOpen, setLostOpen] = useState(false)
-  const [decisionNote, setDecisionNote] = useState('')
+  const [decision, setDecision] = useState<'approved' | 'rejected' | null>(null)
   const deal = db.deals.find((d) => d.id === id)
 
   if (!deal) {
@@ -236,35 +237,16 @@ export default function DealDetail() {
           {deal.approval.status === 'pending' &&
             deal.stage === 'quote' &&
             (isExec ? (
-              <div className="space-y-2">
-                <Field label="หมายเหตุการอนุมัติ">
-                  <input className={input} value={decisionNote} onChange={(e) => setDecisionNote(e.target.value)} />
-                </Field>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    className={btn}
-                    onClick={() => {
-                      store.decideApproval(deal.id, 'approved', decisionNote.trim() || undefined)
-                      setDecisionNote('')
-                    }}
-                  >
-                    อนุมัติ
-                  </button>
-                  <button
-                    type="button"
-                    className={btn2}
-                    onClick={() => {
-                      store.decideApproval(deal.id, 'rejected', decisionNote.trim() || undefined)
-                      setDecisionNote('')
-                    }}
-                  >
-                    ไม่อนุมัติ
-                  </button>
-                </div>
+              <div className="flex gap-2">
+                <button type="button" className={btn} onClick={() => setDecision('approved')}>
+                  อนุมัติ
+                </button>
+                <button type="button" className={btn2} onClick={() => setDecision('rejected')}>
+                  ไม่อนุมัติ
+                </button>
               </div>
             ) : (
-              <p className="text-sm text-slate-500">รอผู้บริหารอนุมัติ — สลับเป็นบทบาทผู้บริหารเพื่ออนุมัติ</p>
+              <p className="text-sm text-slate-500">รอผู้บริหารอนุมัติ — ต้องล็อกอินด้วยบัญชีผู้บริหาร</p>
             ))}
         </section>
       </div>
@@ -317,6 +299,16 @@ export default function DealDetail() {
         </ol>
       </section>
 
+      {decision && (
+        <DecisionDialog
+          decision={decision}
+          onCancel={() => setDecision(null)}
+          onConfirm={(note) => {
+            store.decideApproval(deal.id, decision, note)
+            setDecision(null)
+          }}
+        />
+      )}
       {lostOpen && (
         <LostDialog
           competitors={db.competitors}
